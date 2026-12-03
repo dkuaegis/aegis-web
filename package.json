@@ -42,7 +42,7 @@
     "@biomejs/biome": "2.6.9",
     "@react-router/dev": "8.5.3",
     "@tailwindcss/vite": "4.3.5",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
