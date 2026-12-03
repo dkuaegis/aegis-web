@@ -619,7 +619,7 @@
   display: grid;
 }
 
-.home-partners nav a {
+.home-page .home-partners nav a {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 1rem;
@@ -681,7 +681,7 @@
   font-style: normal;
 }
 
-.home-join nav a {
+.home-page .home-join nav a {
   display: flex;
   min-height: 3.5rem;
   align-items: center;
