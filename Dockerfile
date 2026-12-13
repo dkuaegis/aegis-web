@@ -2,7 +2,7 @@ FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2
 
 WORKDIR /app
 
-RUN npm install --global corepack@0.36.0 && corepack enable
+RUN npm install --global corepack@0.37.0 && corepack enable
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
