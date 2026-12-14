@@ -77,6 +77,16 @@ const getHeaders = (
   >;
 };
 
+const jsonRequestOptions = <Method extends string>(
+  method: Method,
+  body: unknown,
+  headers: globalThis.Parameters<typeof getHeaders>[number]
+) => ({
+  method,
+  headers: getHeaders({ "Content-Type": "application/json" }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getGetStudyUrl = (studyId: number) => {
   return `/studies/${studyId}`;
 };
@@ -110,12 +120,7 @@ export const updateStudy = async (
 ): Promise<GeneralStudyDetail> => {
   return apiFetch<GeneralStudyDetail>(getUpdateStudyUrl(studyId), {
     ...options,
-    method: "PUT",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers
-    ),
-    body: JSON.stringify(studyCreateUpdateRequest),
+    ...jsonRequestOptions("PUT", studyCreateUpdateRequest, options?.headers),
   });
 };
 
@@ -157,12 +162,7 @@ export const updateMyStudyApplication = async (
     getUpdateMyStudyApplicationUrl(studyId),
     {
       ...options,
-      method: "PUT",
-      headers: getHeaders(
-        { "Content-Type": "application/json" },
-        options?.headers
-      ),
-      body: JSON.stringify(studyEnrollRequest),
+      ...jsonRequestOptions("PUT", studyEnrollRequest, options?.headers),
     }
   );
 };
@@ -231,12 +231,7 @@ export const updatePayment = async (
 ): Promise<PaymentResponse> => {
   return apiFetch<PaymentResponse>(getUpdatePaymentUrl(), {
     ...options,
-    method: "PUT",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers
-    ),
-    body: JSON.stringify(paymentRequest),
+    ...jsonRequestOptions("PUT", paymentRequest, options?.headers),
   });
 };
 
@@ -254,12 +249,7 @@ export const createPayment = async (
 ): Promise<PaymentResponse> => {
   return apiFetch<PaymentResponse>(getCreatePaymentUrl(), {
     ...options,
-    method: "POST",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers
-    ),
-    body: JSON.stringify(paymentRequest),
+    ...jsonRequestOptions("POST", paymentRequest, options?.headers),
   });
 };
 
@@ -277,12 +267,7 @@ export const updateProfileIcon = async (
 ): Promise<PersonalInfoResponse> => {
   return apiFetch<PersonalInfoResponse>(getUpdateProfileIconUrl(), {
     ...options,
-    method: "PUT",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers
-    ),
-    body: JSON.stringify(profileIconUpdateRequest),
+    ...jsonRequestOptions("PUT", profileIconUpdateRequest, options?.headers),
   });
 };
 
@@ -317,12 +302,7 @@ export const saveSurvey = async (
 ): Promise<void> => {
   return apiFetch<void>(getSaveSurveyUrl(), {
     ...options,
-    method: "POST",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers
-    ),
-    body: JSON.stringify(surveyCommon),
+    ...jsonRequestOptions("POST", surveyCommon, options?.headers),
   });
 };
 
@@ -357,12 +337,7 @@ export const createStudy = async (
 ): Promise<GeneralStudyDetail> => {
   return apiFetch<GeneralStudyDetail>(getCreateStudyUrl(), {
     ...options,
-    method: "POST",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers
-    ),
-    body: JSON.stringify(studyCreateUpdateRequest),
+    ...jsonRequestOptions("POST", studyCreateUpdateRequest, options?.headers),
   });
 };
 
@@ -381,12 +356,7 @@ export const enrollStudy = async (
 ): Promise<void> => {
   return apiFetch<void>(getEnrollStudyUrl(studyId), {
     ...options,
-    method: "POST",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers
-    ),
-    body: JSON.stringify(studyEnrollRequest),
+    ...jsonRequestOptions("POST", studyEnrollRequest, options?.headers),
   });
 };
 
@@ -405,12 +375,7 @@ export const markAttendance = async (
 ): Promise<AttendanceMarkResponse> => {
   return apiFetch<AttendanceMarkResponse>(getMarkAttendanceUrl(studyId), {
     ...options,
-    method: "POST",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers
-    ),
-    body: JSON.stringify(attendanceMarkRequest),
+    ...jsonRequestOptions("POST", attendanceMarkRequest, options?.headers),
   });
 };
 
@@ -500,12 +465,7 @@ export const updatePersonalInfo = async (
 ): Promise<PersonalInfoResponse> => {
   return apiFetch<PersonalInfoResponse>(getUpdatePersonalInfoUrl(), {
     ...options,
-    method: "POST",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers
-    ),
-    body: JSON.stringify(personalInfoUpdateRequest),
+    ...jsonRequestOptions("POST", personalInfoUpdateRequest, options?.headers),
   });
 };
 
@@ -523,12 +483,7 @@ export const redeemCouponCode = async (
 ): Promise<CouponCodeResponse> => {
   return apiFetch<CouponCodeResponse>(getRedeemCouponCodeUrl(), {
     ...options,
-    method: "POST",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers
-    ),
-    body: JSON.stringify(couponCodeUseRequest),
+    ...jsonRequestOptions("POST", couponCodeUseRequest, options?.headers),
   });
 };
 
