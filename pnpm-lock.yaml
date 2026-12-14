@@ -190,7 +190,7 @@ importers:
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource/stack-sans-notch':
         specifier: ^5.3.0
-        version: 5.3.0
+        version: 5.3.1
       '@hookform/resolvers':
         specifier: ^6.0.2
         version: 6.0.2(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.3.3)(react@19.3.1))(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
@@ -646,8 +646,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource/stack-sans-notch@5.3.0':
-    resolution: {integrity: sha512-uoJrPJs7phGu5WZlzAmsoUtoxiUASzNJAGLWTGssOx7tpFlqtNuqxSRrRWKcTpwHuEXO0Ztoil8MMv6hO42vMA==}
+  '@fontsource/stack-sans-notch@5.3.1':
+    resolution: {integrity: sha512-5O0Je3fbumC7LTm1EMJJ1lwIRRBu7E1zY1n09dINW3E1ahuDAn/AitXLV9pVyPywYnkvZsUGIDbaL0MoHjiIIw==}
 
   '@hookform/resolvers@6.0.2':
     resolution: {integrity: sha512-e2dqUOlaGuirKVOd/iZWk/Yg5zeaGw7t0hSc3LzxL3o7eZGwZkTyEbBL8H52m0wRKEsNLWoMGOiXGHbPHTXlEQ==}
@@ -2717,7 +2717,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource/stack-sans-notch@5.3.0': {}
+  '@fontsource/stack-sans-notch@5.3.1': {}
 
   '@hookform/resolvers@6.0.2(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.3.3)(react@19.3.1))(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)':
     dependencies:
