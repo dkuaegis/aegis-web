@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "@react-router/dev": "8.5.4",
+    "@react-router/dev": "8.5.5",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
