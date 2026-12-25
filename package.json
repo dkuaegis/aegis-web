@@ -20,7 +20,7 @@
     "api:generate": "orval && biome format --write app/api/generated"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0",
+    "@base-ui/react": "1.10.0",
     "@fontsource/stack-sans-notch": "^5.3.0",
     "@hookform/resolvers": "^7.0.0",
     "@react-router/node": "^8.5.1",
