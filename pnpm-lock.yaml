@@ -259,8 +259,8 @@ importers:
         specifier: 0.187.0
         version: 0.187.0
       knip:
-        specifier: 6.56.2
-        version: 6.56.2
+        specifier: 6.57.0
+        version: 6.57.0
       orval:
         specifier: 8.54.0
         version: 8.54.0(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
@@ -1933,8 +1933,8 @@ packages:
     engines: {node: '>=6'}
     hasBin: true
 
-  knip@6.56.2:
-    resolution: {integrity: sha512-N20BDG8LLMj8x6KdNuEmzvXvYyJO/iEeCjNwcbt4SZ4Elx3ziWPrwqwtVpoXCssAi5sqdoM+8GD3FRZyPqLjJw==}
+  knip@6.57.0:
+    resolution: {integrity: sha512-F/cqjUy10RKqdWN241Qx4CGNmifNr+Evk7NKp9fO8dLfTOjVqjfkpzZdzMdvkObHD+wtc1kvjP/HXCT6WLzXog==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -3633,7 +3633,7 @@ snapshots:
 
   json5@2.2.3: {}
 
-  knip@6.56.2:
+  knip@6.57.0:
     dependencies:
       formatly: 0.12.3
       get-tsconfig: 4.14.7
