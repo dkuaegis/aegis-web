@@ -8,6 +8,8 @@ on:
     paths:
       - "**"
       - "!README.md"
+      - "!README-ko_kr.md"
+      - "!docs/screenshots/**"
       - "!LICENSE"
       - "!.env.example"
       - "!.gitignore"
