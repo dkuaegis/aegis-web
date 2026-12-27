@@ -1,119 +1,134 @@
 # Aegis Web
 
-The web frontend for Aegis, providing public club information, study pages, membership onboarding, and member services.
+English | [한국어](./README-ko_kr.md)
 
-## Features
+Aegis Web is the membership and study group platform for **Aegis**, Dankook University's software development and security club. Students can join the club, find a study group and check in at each session. Group leaders use the same site to review applications and track attendance.
 
-- Public home page with activities and FAQ
-- Study pages and member services
-- Multi-step membership onboarding, including personal information, surveys, coupons, and payment guidance
-- Korean and English interface
-- Google sign-in and authentication-aware navigation
+[Visit dkuaegis.org](https://dkuaegis.org/) · [Engineering decisions](#engineering-decisions) · [Local development](#local-development)
 
-## Technology
+![Aegis home page with links to join the club and read the FAQ](docs/screenshots/home-en.webp)
 
-- React 19, TypeScript 7, and React Router 8
-- Vite 8 and Tailwind CSS 4
-- Biome for formatting and linting
-- Orval for the generated API client
-- React Hook Form and Zod for forms
+## Member experience
 
-React Router runs without a server (`ssr: false`). The home page is prerendered at build time, and every other path is served `__spa-fallback.html` and rendered in the browser. Production builds are served as static files by Nginx.
+The site is available in English and Korean. The mobile screenshots below use sample data so you can explore the member experience without signing in.
 
-## Requirements
+| Membership | Study groups | My page |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/join-en.webp" width="270" alt="Step three of five, with a selected referral source and a reason for joining"> | <img src="docs/screenshots/study-en.webp" width="270" alt="Study groups with category filters, meeting times and available seats"> | <img src="docs/screenshots/mypage-en.webp" width="270" alt="Member dashboard with a QR code button, coupons, ranking and point history"> |
 
-- Node.js 26.x (the Docker build uses Node.js 26.13.0)
-- pnpm 12.16.1, as declared in `package.json`
-- Access to the backend API for features that make API requests
+- **[Join the club](app/routes/join/)** — Sign in with Google, accept the club rules, enter your details, answer a short survey and join the group chats. Apply coupons and check whether the club has confirmed your dues payment.
+- **[Run or join a study group](app/routes/study/)** — Choose a group with open seats or submit an application for review. Leaders can issue attendance codes and view attendance by session.
+- **[Track participation](app/routes/mypage/)** — Show a QR code at events, check your point history and ranking, and spend points on prize draws.
+
+## Engineering decisions
+
+### Bring separate apps under one router
+
+[Membership, study groups and member services](https://github.com/dkuaegis/aegis-web/commit/c42128d39e0747a3d5f62a3978689fd8c19bff23) now share a [site layout](app/routes/site-layout.tsx) and [session state](app/lib/session.ts). When the header and a route both need the current membership status, they share one pending `/auth/check` request. After payment confirmation, the app refreshes that status so the new member can access study groups.
+
+### Keep shared study links useful after sign-in
+
+The [study list](app/routes/study/list.tsx) stores filters in the URL, so a member can share `/study?category=WEB` to show only web development groups. If the recipient is signed out, the [route guard](app/lib/auth.ts) saves the path and query string in `returnTo` during Google sign-in.
+
+The [login route](app/routes/login.tsx) validates the destination against the site's origin. Members [return to the filtered list](https://github.com/dkuaegis/aegis-web/pull/26), while students who still need to join go to `/join`.
+
+### Give API calls consistent behavior
+
+[Consolidating the API clients](https://github.com/dkuaegis/aegis-web/pull/13) moved request handling out of individual features. Today, [Orval](orval.config.ts) generates typed functions from the [OpenAPI document](openapi/aegis-server.json). Every function uses [`apiFetch`](app/api/client.ts) for session cookies, timeouts and errors. When a navigation cancels a request, the caller still receives an `AbortError`.
+
+### Serve deep links and missing assets differently
+
+[React Router](react-router.config.ts) prerenders `/` at build time so crawlers can read the club introduction. [Nginx](nginx/default.conf) serves `__spa-fallback.html` for routes such as `/study/42`, which React renders in the browser. A [missing file under `/assets/`](https://github.com/dkuaegis/aegis-web/commit/3368868ea0a9b43cb824076810f3df12ef3c92b6) returns HTTP 404 so browsers never try to run an HTML page as JavaScript.
+
+## Architecture
+
+| Area | Implementation |
+| --- | --- |
+| [Routes](app/routes.ts) | React 19, TypeScript and React Router 8. Route loaders read data and actions handle submissions. |
+| [UI](app/components/) | Tailwind CSS 4 and [Base UI controls](app/components/ui/) shared across features. |
+| [Forms](app/lib/forms.ts) | React Hook Form and Zod validate input in the [selected language](app/i18n/). |
+| [API](app/api/) | Route loaders and actions call the generated client directly from the browser. |
+| [Build](vite.config.ts) | Vite 8 produces static files. The production container runs Nginx without a Node.js server. |
 
 ## Local development
+
+Use Node.js 26.x and the pnpm version pinned in [`package.json`](package.json). From the repository root, run the following commands.
 
 ```sh
 pnpm install --frozen-lockfile
 cp .env.example .env
-```
-
-Set `VITE_API_URL` in `.env` to the backend API URL. The example file uses the development server, `https://dev-api.dkuaegis.org`. To use a backend running locally, change it to `http://localhost:8080`. The browser calls this URL directly, so the backend must allow the development origin in CORS.
-
-Start the development server:
-
-```sh
 pnpm dev
 ```
 
-Open the local URL printed by Vite.
+Open the URL printed by Vite. [`.env.example`](.env.example) points to `https://dev-api.dkuaegis.org`. To use a local backend, set `VITE_API_URL=http://localhost:8080` in `.env` and restart Vite. Sign-in and member features require a reachable backend that allows the development origin and credentials through CORS.
 
-## Environment variables
+<details>
+<summary>Commands and API generation</summary>
 
-The example values are in [`.env.example`](.env.example). Production containers inline the `VITE_` environment variables the client code reads into the HTML documents at startup, allowing the same image to be configured per environment. Other variables in the container environment are not published.
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Start the development server |
+| `pnpm typecheck` | Generate route types and run TypeScript |
+| `pnpm build` | Type-check and build the site in `build/client` |
+| `pnpm preview` | Serve the last build with local `.env` values |
+| `pnpm check:ci` | Run Biome without changing files |
+| `pnpm lint` | Run the Biome linter |
+| `pnpm format` | Format files in place |
+| `pnpm check` | Run Biome and apply fixes in place |
+| `pnpm i18n:check` | Check the English and Korean dictionaries and translation keys |
+| `pnpm knip` | Find unused files, exports and dependencies |
+| `pnpm api:fetch` | Update the OpenAPI document from `http://localhost:8080/docs/api` or use `pnpm api:fetch <url>` |
+| `pnpm api:generate` | Regenerate the client in `app/api/generated` from that document |
 
-The following variables are required when starting the production container:
+When the API changes, run `pnpm api:fetch` before `pnpm api:generate`. Edit shared request behavior in [`app/api/client.ts`](app/api/client.ts). Regeneration overwrites changes inside `app/api/generated`.
+
+</details>
+
+<details>
+<summary>Routes and source files</summary>
+
+| Route | Source |
+| --- | --- |
+| `/` | [Home and FAQ](app/routes/home.tsx) |
+| `/login` | [Google sign-in and return navigation](app/routes/login.tsx) |
+| `/auth/continue` | [Compatibility with older sign-in links](app/routes/auth-continue.tsx) |
+| `/join/*` | [Membership steps](app/routes/join/) and [forms](app/components/join/) |
+| `/study/*` | [Study routes](app/routes/study/) and [group controls](app/components/study/) |
+| `/mypage/*` | [Member services](app/routes/mypage/) and [dashboard components](app/components/mypage/) |
+
+Shared [page states](app/components/page/) and [site navigation](app/components/site/) sit alongside the feature components. [`app/lib/`](app/lib/) contains shared helpers. [`scripts/`](scripts/) contains build and validation tools.
+
+</details>
+
+## Deployment
+
+The [checks workflow](.github/workflows/check.yaml) runs Biome, Knip and the production build on pull requests and pushes to `dev` and `main`. For pushes matching its path filters, the [deployment workflow](.github/workflows/build_and_deploy.yaml) publishes a `linux/arm64` image to GitHub Container Registry and deploys it through Coolify to development (`dev`) or production (`main`).
+
+<details>
+<summary>Container configuration</summary>
+
+The [Dockerfile](Dockerfile) builds the site once. At startup, [the entrypoint script](docker/40-runtime-config.sh) injects the [client configuration keys](scripts/runtimeEnvPlugin.ts) into the HTML so the same image can run in either environment. The container requires all three values below.
 
 | Variable | Purpose |
 | --- | --- |
-| `VITE_API_URL` | Backend API base URL |
-| `VITE_ADMIN_ACCOUNT_HOLDER_KO` | Payment account holder displayed in Korean |
-| `VITE_ADMIN_ACCOUNT_HOLDER_EN` | Payment account holder displayed in English |
+| `VITE_API_URL` | Backend base URL |
+| `VITE_ADMIN_ACCOUNT_HOLDER_KO` | Account holder shown in Korean for dues transfers |
+| `VITE_ADMIN_ACCOUNT_HOLDER_EN` | Account holder shown in English for dues transfers |
 
-Other values in `.env.example` configure payment contact details and Kakao chat links. Set them as needed for the features and environment in use.
+See [`.env.example`](.env.example) for payment contact details and KakaoTalk links. **All values delivered to the browser are public.** Keep passwords, tokens and other secrets out of `VITE_*` variables.
 
-> **Security:** `VITE_` values are exposed to client-side code. Do not put passwords, tokens, or other private credentials in them.
+</details>
 
-## Available commands
+<details>
+<summary>Troubleshooting a blank page or a loading screen that persists</summary>
 
-| Command | Description |
-| --- | --- |
-| `pnpm dev` | Start the local development server |
-| `pnpm build` | Type-check and create the production build in `build/client` |
-| `pnpm typecheck` | Generate route types and run the TypeScript compiler |
-| `pnpm preview` | Preview the production build locally with the `.env` values (run `pnpm build` first) |
-| `pnpm check:ci` | Run Biome checks without modifying files |
-| `pnpm lint` | Run Biome lint checks |
-| `pnpm format` | Format files in place |
-| `pnpm check` | Run Biome checks and apply fixes in place |
-| `pnpm i18n:check` | Verify that the locale files and translation keys are in sync |
-| `pnpm knip` | Find unused files, exports, and dependencies. The generated API client's exports are excluded |
-| `pnpm api:fetch` | Download the OpenAPI document into `openapi/`, from a locally running server by default or from a URL passed with `pnpm api:fetch <url>` |
-| `pnpm api:generate` | Generate the API client in `app/api/generated` from the OpenAPI document |
+1. Check the browser console and network panel for JavaScript errors and failed requests.
+2. In production, check the page source for `window.__RUNTIME_CONFIG__` inside `<script id="runtime-config">`. If it is missing, check the container logs and required variables.
+3. If an asset returns 404, verify that the deployed HTML references files present in `build/client/assets`.
+4. If the page loads but sign-in or member features fail, check `VITE_API_URL`, backend availability, CORS and session cookies.
 
-## Application structure
+</details>
 
-| Path | Contents |
-| --- | --- |
-| `app/routes/` | One module per route: home, study, join, mypage, and sign-in. The home page's styles sit beside its route |
-| `app/components/ui/` | Shared controls built on Base UI (buttons, fields, dialogs) |
-| `app/components/page/`, `app/components/site/` | Page header, empty and error states, site header and footer |
-| `app/components/study/`, `app/components/join/`, `app/components/mypage/` | Pieces used by one section's routes |
-| `app/i18n/` | Translation provider and Korean/English locale files |
-| `app/api/`, `app/lib/` | API and authentication helpers |
-| `scripts/` | Build-time and runtime configuration support |
-| `docker/`, `nginx/` | Container startup configuration and Nginx settings |
+## Contributors and license
 
-The top-level routes are declared in [`app/routes.ts`](app/routes.ts):
-
-| Route | Page |
-| --- | --- |
-| `/` | Home |
-| `/study/*` | Study pages |
-| `/join/*` | Membership onboarding |
-| `/mypage/*` | Member services |
-| `/auth/continue` | Continue an authentication intent |
-
-## Production and deployment
-
-The [`Dockerfile`](Dockerfile) builds the client bundle and serves it with Nginx. At container startup, `docker/40-runtime-config.sh` validates the required environment variables and inlines them into `<script id="runtime-config">` in each HTML document. Configure those variables in the deployment environment; do not bake private credentials into the image.
-
-The GitHub Actions workflow builds and publishes a `linux/arm64` image to GitHub Container Registry and triggers deployment through Coolify for `dev` and `main`. A README-only change is excluded from the workflow's path filters and does not trigger a deployment. A separate workflow runs `pnpm check:ci` and `pnpm knip` on pull requests and on pushes to `dev` and `main`.
-
-## Troubleshooting a blank or persistent loading page
-
-1. Open the browser developer tools and check the Console and Network panels for JavaScript errors or failed requests.
-2. In production, view the page source and confirm `<script id="runtime-config">` contains `window.__RUNTIME_CONFIG__`. Check the container logs for missing required environment variables if the runtime configuration was not inlined.
-3. Confirm the JavaScript and CSS files under `/assets/` load successfully. Nginx intentionally returns `404` for missing fingerprinted assets instead of serving the application shell for those requests.
-4. If the page renders but authentication or API-backed features do not work, verify `VITE_API_URL`, backend availability, and the browser's API request and cookie errors.
-
-The root route's client-rendering fallback displays a loading screen while the application is loading. A persistent fallback should be investigated using the checks above rather than treated as proof of a specific backend or deployment failure.
-
-## License
-
-This project is licensed under the MIT License. See [`LICENSE`](LICENSE).
+Built by the [Aegis Web contributors](https://github.com/dkuaegis/aegis-web/graphs/contributors). Released under the [MIT License](LICENSE).
